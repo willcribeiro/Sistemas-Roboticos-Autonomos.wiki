@@ -1,0 +1,2 @@
+Welcome to the wiki! Here we will have some explanations about each project that was carried out. 
+* The first project is about how it works the interaction between Matlab and V-rep and how to create Third interpolator-based polynomial path degree, how to create a Path Follower and finally how to create a position controller by variable reference.
