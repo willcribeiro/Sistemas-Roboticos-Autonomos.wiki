@@ -31,4 +31,68 @@ In this [repository](https://github.com/willcribeiro/Sistemas-Roboticos-Autonomo
 
 <a href="https://ibb.co/HhfqQgQ"><img src="https://i.ibb.co/rdRHJyJ/tabuleiro.jpg" alt="tabuleiro" border="0"></a><br /><a target='_blank' href='https://imgbb.com/'></a><br />
 
-## **IN DEV**
+## **Path-based on third-degree interpolator polynomial**
+
+The configuration variables x and y are given as a function of a lambda parameter.
+
+<a><img src="https://i.ibb.co/1qCP7F8/Captura-de-tela-de-2020-02-11-14-59-09.png" alt="Captura-de-tela-de-2020-02-11-14-59-09" border="0"></a>
+
+The coefficients are parameters to be determined by the algorithm, although, depending on the restrictions, a_1 and a_2 receive previously defined values, while a_0 will always be q_i, regardless of the constraint.
+
+The algorithm faithfully follows the mathematical procedure, including the conditions of restrictions. It receives two vectors of 3 positions (x, y, and theta) and a step. The first vector concerns the initial x coordinate, initial y, and initial orientation. The second vector concerns the final x coordinate, final y, and final orientation.
+
+The step concerns the lambda variation, that is, how many points the algorithm will interpolate. A high pitch will result in a more straightforward path, while a short pitch will result in a smoother path.
+
+<a><img src="https://i.ibb.co/CvT0L2z/Captura-de-tela-de-2020-02-11-15-04-41.png" alt="Captura-de-tela-de-2020-02-11-15-04-41" border="0"></a>
+
+The graph above was generated using the following parameters: q_i = [-2, -2, 0]; q_f = [2, 2, 45]; step = 0.01. From it, we can verify the intensity of the smoothing in the trajectory from small steps, as there are no sudden variations in the displayed curve. In ad
+edition to demonstrating how our path will be displayed on the map.
+
+To use this data to display a path in Vrep, we create a matrix [x y z], where x and y are the values we previously calculated with x (lambda) and y (lambda). For Z, we complete the matrix with a fixed value, so that the path is displayed at a small height greater than the floor level. Using a MatLab function, we save this matrix in a .csv file and import it into MatLab, in the Import .csv file option. After loading the data, the following route will be displayed on our map.
+
+<a><img src="https://i.ibb.co/wJTn7f2/Modelo-Vrep.jpg" alt="Modelo-Vrep" border="0"></a>
+
+The trajectory that is shown in the figure above, is the result of the interpolator polynomial, which I generated through the MatLab, so we can visualize the smoothed trajectory that the robot should execute from the starting point to the end, which was defined in the code. With this path visible in the world, we can check if our robot is in fact, following this path to its final point.
+
+[Here](https://github.com/willcribeiro/Sistemas-Roboticos-Autonomos/blob/master/V-rep/Projeto%201/poli_cubic.m) we have the code that was implemented for this function
+
+## **Path Follower**
+
+The objective of this method is to give a predefined path, with starting and ending points and their respective orientations, converging the robot from the starting position to the final position of the trajectory, without taking into account the temporal restrictions. Only restrictions on the allowable speed range are specified. This path will be generated using route smoothing functions, such as the cubic interpolator.
+
+In this way, we apply Samson's control law about the Serret-Frenet framework, so that we can design a control such that the robot with known differential drive and dynamics follows the desired path without tracking error.
+
+The Serret-Frenet referential relationship is simplified as:
+
+<a><img src="https://i.ibb.co/fp9rqDR/Captura-de-tela-de-2020-02-11-15-19-10.png" alt="Captura-de-tela-de-2020-02-11-15-19-10" border="0"></a>
+
+The control law expresses the errors of following the path as follows, using equation (1) and then
+
+<a><img src="https://i.ibb.co/x3VLTcG/Captura-de-tela-de-2020-02-11-15-20-43.png" alt="Captura-de-tela-de-2020-02-11-15-20-43" border="0"></a>
+
+So, to obtain the angular speed of the robot, using equation (3) we will have to:
+
+<a><img src="https://i.ibb.co/4SYxQQd/Captura-de-tela-de-2020-02-11-15-22-34.png" alt="Captura-de-tela-de-2020-02-11-15-22-34" border="0"></a>
+
+And "u" being our Samson controller as
+
+<a><img src="https://i.ibb.co/28Sz2tb/Captura-de-tela-de-2020-02-11-15-24-04.png" alt="Captura-de-tela-de-2020-02-11-15-24-04" border="0"></a>
+
+Also, the speed parameter 'V' is given as constant. So we just set an arbitrary speed that meets the robot's restrictions. With that, we get all of our parameters that determine our control law
+   
+  
+  In our code, to perform this control, it was necessary to use the interpolating function of the third degree, where it will give us the Lambdas that we will need to find the derivatives of X and Y.
+  
+  After passing our start and end point to the interpolator polynomial, we collected the X and Y position of the robot at that moment, as well as its orientation. With these data, we use a function called distance2curve, which returns the shortest distance between the robot and the curve.
+  
+  When generating the interpolator polynomial, we were able to obtain the vector of "a" and "b", coefficients of the polynomial, with them we can find the first and second derivatives X and Y. With them, we can calculate the radius of curvature and curvature the way. Also, calculate the robot's Theta in the Serret-Frenet framework.
+  
+  Using Samson's controller, we define a constant speed and through the gains and angles we can calculate our controller U, which will be;
+
+<a><img src="https://i.ibb.co/km2yGmh/Captura-de-tela-de-2020-02-11-15-35-14.png" alt="Captura-de-tela-de-2020-02-11-15-35-14" border="0"></a>
+
+And with this controller, we calculate how much is the angular speed of the robot, which will be:
+
+<a><img src="https://i.ibb.co/RDggWnF/Captura-de-tela-de-2020-02-11-15-36-57.png" alt="Captura-de-tela-de-2020-02-11-15-36-57" border="0"></a>
+
+having the angular speed of the robot, we can separate that angular speed for each wheel of the robot, thus ensuring the movement of the same. [Here](https://github.com/willcribeiro/Sistemas-Roboticos-Autonomos/blob/master/V-rep/Projeto%201/Seguidor_de_Caminho.m) we have the code for the Path follower. 
