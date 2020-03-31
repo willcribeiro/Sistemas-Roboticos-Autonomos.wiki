@@ -54,7 +54,10 @@ To use this data to display a path in Vrep, we create a matrix [x y z], where x 
 
 The trajectory that is shown in the figure above, is the result of the interpolator polynomial, which I generated through the MatLab, so we can visualize the smoothed trajectory that the robot should execute from the starting point to the end, which was defined in the code. With this path visible in the world, we can check if our robot is in fact, following this path to its final point.
 
+<a><img src="https://i.ibb.co/9hPJZ48/Anota-o-2020-03-30-195054.png" alt="Anota-o-2020-03-30-195054" border="0"></a>
+
 [Here](https://github.com/willcribeiro/Sistemas-Roboticos-Autonomos/blob/master/V-rep/Projeto%201/poli_cubic.m) we have the code that was implemented for this function
+
 
 ## **Path Follower**
 
@@ -96,3 +99,31 @@ And with this controller, we calculate how much is the angular speed of the robo
 <a><img src="https://i.ibb.co/RDggWnF/Captura-de-tela-de-2020-02-11-15-36-57.png" alt="Captura-de-tela-de-2020-02-11-15-36-57" border="0"></a>
 
 having the angular speed of the robot, we can separate that angular speed for each wheel of the robot, thus ensuring the movement of the same. [Here](https://github.com/willcribeiro/Sistemas-Roboticos-Autonomos/blob/master/V-rep/Projeto%201/Seguidor_de_Caminho.m) we have the code for the Path follower. 
+
+## **Variable reference position controller**
+
+In this controller, the control problem consists in reaching the final position (x *, y *), no matter what direction they point is reached. In this way, theta is chosen as a variable, and the position variable reference is defined (x_r*, y_r*).
+
+<a><img src="https://i.ibb.co/Rh6sLYz/Anota-o-2020-03-30-195054.png" alt="Anota-o-2020-03-30-195054" border="0"></a> 
+
+The errors of delta theta orientation and delta displacement L are obtained by:
+
+<a><img src="https://i.ibb.co/n8sPbYX/Anota-o-2020-03-30-195054.png" alt="Anota-o-2020-03-30-195054" border="0"></a><br />
+<a><img src="https://i.ibb.co/f8ZZvbY/Anota-o-2020-03-30-195054.png" alt="Anota-o-2020-03-30-195054" border="0"></a>
+
+Delta L being the module of the position variables Delta x, Delta y, and theta * = atan (Delta x / Delta y).
+
+In this way, the desired final position is informed to the position controller. The first step is to compare, in the variable reference calculation block, this desired position with the current feedback position, thus generating Delta theta and Delta L for the decoupled controller. This, in turn, generates the necessary torque on the robot's wheels.
+
+<a><img src="https://i.ibb.co/L6SB3tr/Anota-o-2020-03-30-195054.png" alt="Anota-o-2020-03-30-195054" border="0"></a>
+
+When passing to Matlab code, the formulas described above were implemented step by step, with a slight peculiarity in the implementation of Delta x and Delta y, the final positions x, y will be constant, defined a priori by the programmer, while the current positions of the robot and its orientation angle will be acquired in real-time through the V-Rep. At the end of the code, a proportional controller will be added for the linear speed 'v', with again 'kl', defined a priori, which multiplies Delta L, and for the angular speed 'w', with gain 'k_theta', also defined previously, by multiplying Delta theta.
+
+Then these controllers will be replaced in the formula for the angular speeds of the robot's right (wd) and left (we) wheel:
+
+    wd = (v/rd) + (B/(2*rd))*w 
+    we = (v/re) - (B/(2*re))*w 
+
+The proportional controller was not so good for the control of our robot, therefore, an Integral Proportional controller will also be implemented, which will decrease the error of the regime of our robot.
+
+<a><img src="https://i.ibb.co/bNhnZcp/Anota-o-2020-03-30-195054.png" alt="Anota-o-2020-03-30-195054" border="0"></a>
